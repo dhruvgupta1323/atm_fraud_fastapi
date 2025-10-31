@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>💳 ATM Fraud Detection</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="dashboard">
+    <header class="navbar">
+      <div class="logo">
+        <i data-lucide="credit-card"></i>
+        <h2>ATM Fraud Detection</h2>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="form-card">
+        <h1>🔍 Predict Transaction Safety</h1>
+
+        <form id="fraudForm">
+          <div class="grid">
+            <div class="form-group">
+              <label>💰 Transaction Amount ($)</label>
+              <input type="number" step="0.01" id="transaction_amount" required>
+            </div>
+
+            <div class="form-group">
+              <label>🏦 Account Balance ($)</label>
+              <input type="number" step="0.01" id="account_balance" required>
+            </div>
+
+            <div class="form-group">
+              <label>🕒 Transaction Hour</label>
+              <input type="number" id="transaction_hour" min="0" max="23" required>
+            </div>
+
+            <div class="form-group">
+              <label>📊 Transactions Today</label>
+              <input type="number" id="num_transactions_today" required>
+            </div>
+
+            <div class="form-group">
+              <label>💳 Card Swipes (Last 24h)</label>
+              <input type="number" id="card_swipes_last_24h" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn">Predict</button>
+        </form>
+
+        <div id="result" class="result-box"></div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>© 2025 SmartATM AI | Built with ❤️ using FastAPI & ML</p>
+    </footer>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    const form = document.getElementById('fraudForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const data = {
+        transaction_amount: parseFloat(document.getElementById('transaction_amount').value),
+        account_balance: parseFloat(document.getElementById('account_balance').value),
+        transaction_hour: parseInt(document.getElementById('transaction_hour').value),
+        num_transactions_today: parseInt(document.getElementById('num_transactions_today').value),
+        card_swipes_last_24h: parseInt(document.getElementById('card_swipes_last_24h').value)
+      };
+
+      const response = await fetch('/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      const result = await response.json();
+      const resultBox = document.getElementById('result');
+      resultBox.innerHTML = `<p class="${result.prediction === 1 ? 'fraud' : 'safe'}">${result.result}</p>`;
+      resultBox.classList.add('visible');
+    });
+  </script>
+</body>
+</html>
